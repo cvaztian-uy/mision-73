@@ -1,0 +1,5 @@
+# MISION 73 · protege archivos internos del servidor
+<FilesMatch "^(config|db)\.php$|^config\.example\.php$|^\.sembrado$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

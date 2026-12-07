@@ -244,6 +244,7 @@ body.playing #btnMute{right:16px;bottom:5px;width:42px;height:42px}
 .gno{color:#e8eef6;background:linear-gradient(180deg,#68717f,#3c434e);border:2px solid #9aa3b0}.gno:hover{filter:brightness(1.12)}
 .opts{width:min(283px,66.5vw);gap:1vh}.opt{font-size:clamp(10.6px,1.42vw,15.8px);border-radius:10px}
 #gmenu .box{width:min(92vw,352px);padding:22px 21px}#gmenu h2{font-size:17.6px;margin-bottom:14px}#gmenu .box button{font-size:10.4px;padding:10.4px;margin-top:8px;min-height:29px}#gmenu .gi{width:16px;height:16px}#gmenu #gmNote{font-size:11px!important}
+#hofNet{margin:-10px 0 12px;font-family:'Orbitron';font-size:10px;letter-spacing:.14em;color:#4ade80}#hofNet.off{color:#fbbf24}
 #hofT{width:100%;border-collapse:collapse;font-family:'Orbitron';font-weight:700;font-size:14px}
 #hofT td{padding:7px 4px;color:#e0f2ff}#hofT td.lv{color:#7dd3fc;text-align:center}#hofT tr:first-child td{color:var(--gold)}#hofT td:first-child{color:#ff6b6b;text-align:left}#hofT td:last-child{text-align:right}
 #initials{width:150px;text-align:center;font-family:'Orbitron';font-size:22px;text-transform:uppercase;background:#000;color:var(--gold);border:2px solid #38bdf8;border-radius:8px;padding:10px;margin:8px auto;display:block}
@@ -357,7 +358,7 @@ body.touch #tools{bottom:auto;left:auto;top:130px;right:8px}
   <p id="gfCount" class="gcount"></p>
   <div class="gbtns" id="gfBtns"><button id="gfYes" class="gyes">VER AHORA <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button><button id="gfNo" class="gno">NO, GRACIAS</button></div></div></div>
 <div id="pause" class="overlay hidden"><div class="box"><h2>PAUSA</h2><p>P o ESC para continuar</p><button id="btnResume">CONTINUAR</button><button id="btnPauseCfg">CONFIGURACIÓN</button><button id="btnQuit">MENÚ PRINCIPAL</button></div></div>
-<div id="hof" class="overlay hidden"><div class="box"><h2>RANKING</h2><table id="hofT"></table><button id="btnHofBack">VOLVER</button></div></div>
+<div id="hof" class="overlay hidden"><div class="box"><h2>RANKING</h2><p id="hofNet"></p><table id="hofT"></table><button id="btnHofBack">VOLVER</button></div></div>
 <div id="over" class="overlay hidden"><div class="box"><h2 class="red" id="overT">GAME OVER</h2><p id="overScore"></p>
   <div id="initWrap"><p class="px" style="font-size:10px;color:#ffd36b">¡NUEVO RÉCORD! TUS INICIALES</p><input id="initials" maxlength="3" autocomplete="off"><button id="btnSave">GUARDAR</button></div>
   <button id="btnOverMenu">CONTINUAR</button></div></div>
@@ -1220,6 +1221,18 @@ const WEAP=['','BLASTER','DOBLE','TRIPLE','CUÁDRUPLE','PLASMA X5'];
 const PATTERNS=[null,[[0,0]],[[-3.75,0],[3.75,0]],[[0,0],[-2.4,-.07],[2.4,.07]],[[-2.4,0],[2.4,0],[-4,-.09],[4,.09]],[[0,0],[-2.4,-.05],[2.4,.05],[-4,-.11],[4,.11]]];
 const DEF_HOF=[['SEB',50000,9],['URB',40000,8],['NEO',30000,6],['ACE',25000,5],['GAL',20000,5],['ARK',15000,4],['ZAP',10000,3],['MAX',7500,3],['RAY',5000,2],['JET',2500,1]].map(([n,s,l])=>({n,s,l}));
 let hof=store.get('neoarcade_hof',DEF_HOF);if(!Array.isArray(hof)||!hof.length)hof=DEF_HOF;
+// ===== RANKING COMPARTIDO EN EL SERVIDOR (urbantis.uy) =====
+const RANK_API='https://urbantis.uy/mision73/api/ranking.php';let hofOnline=false;
+const setHof=L=>{if(Array.isArray(L)&&L.length){hof=L.map(h=>({n:String(h.n||'---'),s:h.s|0,l:h.l|0}));store.set('neoarcade_hof',hof);}};
+const hofLabels=()=>{if(state==='menu'){$('mHi').textContent=pad(hof[0].s);$('mHiN').textContent=hof[0].n||'';}if(!$('hof').classList.contains('hidden'))drawHof();};
+async function rankCall(body){const ct=new AbortController();const t=setTimeout(()=>ct.abort(),8000);
+ try{const r=await fetch(RANK_API,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ct.signal}:{signal:ct.signal,cache:'no-store'});const j=await r.json();if(!j.ok)throw 0;return j;}finally{clearTimeout(t);}}
+async function syncHof(){
+ const pend=store.get('neo_hof_pend',[]);// récords que no se pudieron enviar (sin internet)
+ try{while(pend.length){const j=await rankCall(pend[0]);pend.shift();store.set('neo_hof_pend',pend);setHof(j.top);}
+  const j=await rankCall(null);setHof(j.top);hofOnline=true;}catch(e){hofOnline=false;}
+ hofLabels();}
+async function sendScore(e){try{const j=await rankCall(e);setHof(j.top);hofOnline=true;}catch(err){hofOnline=false;const p=store.get('neo_hof_pend',[]);p.push(e);store.set('neo_hof_pend',p.slice(-5));}hofLabels();}
 const hiScore=()=>Math.max(score,hof[0]?hof[0].s:0);
 
 function clearWorld(){enemies.forEach(e=>{e.alive=false;e.mesh.visible=false;});enemies=[];
@@ -1486,11 +1499,12 @@ function startGame(){clearWorld();portalCD=40;gifts=0;giftSpawned=false;makeGift
  banner('NIVEL 1',`${curEnvs()[0].name} · OBJETIVO 50 NAVES`);sfx.start();}
 function toMenu(){clearWorld();wings.forEach(w=>{w.g.visible=false;w.sh.visible=false;});state='menu';show('gmenu',false);refreshCont();defSel();ship.scale.setScalar(1);dead=false;ship.visible=true;shield=0;invuln=0;shieldMesh.visible=false;['hud','pause','over','hof'].forEach(id=>show(id,false));
  show('menu',true);document.body.classList.remove('playing');warp=false;$('mHi').textContent=pad(hof[0].s);$('mHiN').textContent=hof[0].n||'';$('mScore').textContent=pad(score);menuEnvT=0;applyMenuBg();}
-function gameOver(win=false){state='over';const h=$('overT');h.textContent=win?'¡MISIÓN CUMPLIDA!':'GAME OVER';h.classList.toggle('red',!win);show('over',true);$('overScore').textContent=`PUNTAJE FINAL: ${pad(score)} · NIVEL ${level} DE ${MAXL}`;
+function gameOver(win=false){state='over';const h=$('overT');h.textContent=win?'¡MISIÓN CUMPLIDA!':'GAME OVER';h.classList.toggle('red',!win);show('over',true);syncHof();$('overScore').textContent=`PUNTAJE FINAL: ${pad(score)} · NIVEL ${level} DE ${MAXL}`;
  const q=score>0&&(hof.length<10||score>hof[hof.length-1].s);show('initWrap',q);if(q){$('initials').value='';setTimeout(()=>$('initials').focus(),50);}}
 function saveScore(){const n=(($('initials').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'')+'---').slice(0,3);
- hof.push({n,s:score,l:level});hof.sort((a,b)=>b.s-a.s);hof=hof.slice(0,10);store.set('neoarcade_hof',hof);show('initWrap',false);openHof();}
-function openHof(){$('hofT').innerHTML=hof.map((h,i)=>`<tr><td>${String(i+1).padStart(2,'0')}</td><td>${h.n.replace(/[^A-Z0-9-]/g,'')}</td><td class="lv">${h.l?(h.l|0)+'/'+MAXL:'—'}</td><td>${pad(h.s)}</td></tr>`).join('');show('hof',true);}
+ hof.push({n,s:score,l:level});hof.sort((a,b)=>b.s-a.s);hof=hof.slice(0,10);store.set('neoarcade_hof',hof);show('initWrap',false);show('over',false);openHof();sendScore({n,s:score,l:level});}
+function openHof(){drawHof();show('hof',true);syncHof();}
+function drawHof(){const nt=$('hofNet');nt.textContent=hofOnline?'● RANKING MUNDIAL · EN LÍNEA':'● SIN CONEXIÓN · SE ACTUALIZA AL VOLVER INTERNET';nt.classList.toggle('off',!hofOnline);$('hofT').innerHTML=hof.map((h,i)=>`<tr><td>${String(i+1).padStart(2,'0')}</td><td>${h.n.replace(/[^A-Z0-9-]/g,'')}</td><td class="lv">${h.l?(h.l|0)+'/'+MAXL:'—'}</td><td>${pad(h.s)}</td></tr>`).join('');}
 function togglePause(){if(state==='paused'){state=prevState;show('pause',false);}else if(state==='play'||state==='clear'){prevState=state;state='paused';show('pause',true);}}
 
 /* ================= ACTUALIZACIÓN ================= */
@@ -1730,7 +1744,7 @@ $('btnHofBack').onclick=()=>{show('hof',false);if(state==='over')toMenu();};
 $('btnSave').onclick=saveScore;$('btnOverMenu').onclick=toMenu;
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight,false);composer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 
-applyMenuBg();$('mHi').textContent=pad(hof[0].s);$('mHiN').textContent=hof[0].n||'';refreshCont();defSel();
+applyMenuBg();$('mHi').textContent=pad(hof[0].s);$('mHiN').textContent=hof[0].n||'';refreshCont();defSel();syncHof();
 {const r=store.get('neo_resume',null);if(r){try{localStorage.removeItem('neo_resume');}catch(e){}setTimeout(()=>{loadGame2(r);},300);}}
 function loadGame2(d){store.set('neo_tmp',d);loadGame('neo_tmp');try{localStorage.removeItem('neo_tmp');}catch(e){}}
 /* ráfaga de luz que baja por los botones del menú: primera a los 5 s, después cada 10 s */
