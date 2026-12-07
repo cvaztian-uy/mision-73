@@ -1161,8 +1161,8 @@ const capGeo=new THREE.CapsuleGeometry(1.7,5.2,6,16).rotateZ(Math.PI/2);const ca
 function letterTex(L){return canvasTex(128,128,(x)=>{x.fillStyle='#fff';x.font='900 84px Orbitron, Arial';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#000';x.shadowBlur=10;x.fillText(L,66,70);});}
 const PW=19,PY0=-22,PY1=27;   // portal: medio ancho (1/5 del ancho jugable) y alto que cubre toda la altura de vuelo
 const pPil=new THREE.BoxGeometry(1.6,PY1-PY0+1.6,1.6),pBar=new THREE.BoxGeometry(PW*2+1.6,1.6,1.6),pPlane=new THREE.PlaneGeometry(PW*2,PY1-PY0);
-/* publicidad en los portales: SOLO banners de productos de URBANTIS SHOP, guardados en el servidor (urbantis.uy/mision73/banners/) */
-const BANNERS_URL='https://urbantis.uy/mision73/banners/';
+/* publicidad en los portales: SOLO banners de productos de URBANTIS SHOP, guardados en el servidor (urbantis.uy/entretenimiento/mision73/banners/) */
+const BANNERS_URL='https://urbantis.uy/entretenimiento/mision73/banners/';
 function shopTexCanvas(){const c=document.createElement('canvas');c.width=348;c.height=600;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,'#0d2236');g.addColorStop(1,'#04101c');x.fillStyle=g;x.fillRect(0,0,348,600);
  const gr=x.createLinearGradient(0,0,348,0);gr.addColorStop(0,'#00A6E6');gr.addColorStop(1,'#52D063');x.fillStyle=gr;x.fillRect(0,0,348,10);x.fillRect(0,590,348,10);
  x.textBaseline='alphabetic';x.font='600 46px Poppins, Inter, sans-serif';const a='urbantis ',b='Shop';const wa=x.measureText(a).width,wb=x.measureText(b).width,x0=(348-wa-wb)/2;
@@ -1230,7 +1230,7 @@ const PATTERNS=[null,[[0,0]],[[-3.75,0],[3.75,0]],[[0,0],[-2.4,-.07],[2.4,.07]],
 const DEF_HOF=[['SEB',50000,9],['URB',40000,8],['NEO',30000,6],['ACE',25000,5],['GAL',20000,5],['ARK',15000,4],['ZAP',10000,3],['MAX',7500,3],['RAY',5000,2],['JET',2500,1]].map(([n,s,l])=>({n,s,l}));
 let hof=store.get('neoarcade_hof',DEF_HOF);if(!Array.isArray(hof)||!hof.length)hof=DEF_HOF;
 // ===== RANKING COMPARTIDO EN EL SERVIDOR (urbantis.uy) =====
-const RANK_API='https://urbantis.uy/mision73/api/ranking.php';let hofOnline=false;
+const RANK_API='https://urbantis.uy/entretenimiento/mision73/api/ranking.php';let hofOnline=false;
 const setHof=L=>{if(Array.isArray(L)&&L.length){hof=L.map(h=>({n:String(h.n||'---'),s:h.s|0,l:h.l|0}));store.set('neoarcade_hof',hof);}};
 const hofLabels=()=>{if(state==='menu'){$('mHi').textContent=pad(hof[0].s);$('mHiN').textContent=hof[0].n||'';}if(!$('hof').classList.contains('hidden'))drawHof();};
 async function rankCall(body){const ct=new AbortController();const t=setTimeout(()=>ct.abort(),8000);
