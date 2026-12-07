@@ -248,6 +248,7 @@ body.playing #btnMute{right:16px;bottom:5px;width:42px;height:42px}
 #hofT{width:100%;border-collapse:collapse;font-family:'Orbitron';font-weight:700;font-size:14px}
 #hofT td{padding:7px 4px;color:#e0f2ff}#hofT td.lv{color:#7dd3fc;text-align:center}#hofT tr:first-child td{color:var(--gold)}#hofT td:first-child{color:#ff6b6b;text-align:left}#hofT td:last-child{text-align:right}
 #cheatIn{width:200px;text-align:center;font-family:'Orbitron';font-size:22px;letter-spacing:.12em;text-transform:uppercase;background:#000;color:var(--gold);border:2px solid #38bdf8;border-radius:8px;padding:10px;margin:8px auto;display:block;outline:none}
+#cheatList .box{width:min(94vw,520px);text-align:left}#cheatList h2{text-align:center}#cheatList table{width:100%;border-collapse:collapse;margin:4px 0 14px}#cheatList td{padding:9px 6px;border-bottom:1px solid rgba(125,211,252,.18);color:#cfe3f7;font-size:13px;line-height:1.4;vertical-align:top}#cheatList td.k{font-family:'Orbitron';font-weight:800;color:var(--gold);white-space:nowrap;letter-spacing:.06em}#cheatList .nota{font-size:11px;color:#9fb4cc;margin:0 0 12px}#cheatList .c{text-align:center}
 #cheatMsg{min-height:18px;margin:6px 0 4px}#cheatMsg.err{color:#ff6b6b!important}
 #cheatDlg .box{animation:none}#cheatDlg.shake .box{animation:chShake .35s}@keyframes chShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #initials{width:150px;text-align:center;font-family:'Orbitron';font-size:22px;text-transform:uppercase;background:#000;color:var(--gold);border:2px solid #38bdf8;border-radius:8px;padding:10px;margin:8px auto;display:block}
@@ -362,6 +363,13 @@ body.touch #tools{bottom:auto;left:auto;top:130px;right:8px}
   <div class="gbtns" id="gfBtns"><button id="gfYes" class="gyes">VER AHORA <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button><button id="gfNo" class="gno">NO, GRACIAS</button></div></div></div>
 <div id="pause" class="overlay hidden"><div class="box"><h2>PAUSA</h2><p>P o ESC para continuar</p><button id="btnResume">CONTINUAR</button><button id="btnPauseCfg">CONFIGURACIÓN</button><button id="btnQuit">MENÚ PRINCIPAL</button></div></div>
 <div id="cheatDlg" class="overlay hidden"><div class="box"><h2>CLAVE SECRETA</h2><p>Escribí la clave y apretá ENTER</p><input id="cheatIn" maxlength="8" autocomplete="off" spellcheck="false"><p id="cheatMsg"></p><button id="btnCheatOk">ACEPTAR</button> <button id="btnCheatNo">CANCELAR</button></div></div>
+<div id="cheatList" class="overlay hidden"><div class="box"><h2>CLAVES SECRETAS</h2><table>
+<tr><td class="k">CHEATS</td><td>Muestra esta lista.</td></tr>
+<tr><td class="k">N01 … N73</td><td>Empieza una partida en ese nivel (N1, N5, N40… del 1 al 73).</td></tr>
+<tr><td class="k">FINAL</td><td>Va directo a la pelea final contra los 2 robots gigantes del nivel 73.</td></tr>
+<tr><td class="k">JEFE</td><td>Hace aparecer ya el jefe del nivel en el que estás (niveles 10, 20, 30, 40, 50, 60 y 73).</td></tr>
+<tr><td class="k">ARMA</td><td>Arma al máximo (PLASMA X5) y 5 bombas atómicas.</td></tr>
+</table><p class="nota">Para abrir la ventana de claves: F8 + F9. Una partida en la que se usó una clave (salvo CHEATS) no entra al ranking mundial.</p><div class="c"><button id="btnCheatListClose">CERRAR</button></div></div></div>
 <div id="hof" class="overlay hidden"><div class="box"><h2>RANKING</h2><p id="hofNet"></p><table id="hofT"></table><button id="btnHofBack">VOLVER</button></div></div>
 <div id="over" class="overlay hidden"><div class="box"><h2 class="red" id="overT">GAME OVER</h2><p id="overScore"></p>
   <div id="initWrap"><p class="px" style="font-size:10px;color:#ffd36b">¡NUEVO RÉCORD! TUS INICIALES</p><input id="initials" maxlength="3" autocomplete="off"><button id="btnSave">GUARDAR</button></div>
@@ -1654,10 +1662,11 @@ function setMenuSel(i){const L=visOpts();menuSel=(i+L.length)%L.length;document.
 function activate(i){ac();i=+visOpts()[i].dataset.i;if(i===6)openShipSel();else if(i===5)openLoadDlg('menu');else if(i===0)startIntro();else if(i===1)toast('MODO 2 JUGADORES (POR TURNOS) · PRÓXIMAMENTE');else if(i===2)openHof();else if(i===3)openCfg();else openInfo();}
 document.querySelectorAll('.opt').forEach(o=>{o.addEventListener('mouseenter',()=>{const k=visOpts().indexOf(o);if(k>=0&&menuSel!==k)setMenuSel(k);});o.addEventListener('click',()=>{const k=visOpts().indexOf(o);setMenuSel(k);activate(k);});});
 const hofOpen=()=>!$('hof').classList.contains('hidden');
-/* ===== CLAVES SECRETAS: F8 + F9 abre la ventana · FINAL = pelea final (2 robots) · N01..N73 = ese nivel · JEFE = jefe del nivel actual · ARMA = PLASMA X5 + bombas ===== */
+/* ===== CLAVES SECRETAS: F8 + F9 abre la ventana · CHEATS = lista de claves · FINAL = pelea final (2 robots) · N01..N73 = ese nivel · JEFE = jefe del nivel actual · ARMA = PLASMA X5 + bombas ===== */
 const cheatKeys={};let cheatPrev=null;
-const cheatOpen=()=>!$('cheatDlg').classList.contains('hidden');
-function openCheat(){if(cheatOpen()||state==='intro')return;cheatPrev=state;if(state==='play'||state==='clear')state='paused';$('cheatIn').value='';$('cheatMsg').textContent='';$('cheatMsg').className='';show('cheatDlg',true);$('cheatIn').focus();}
+const cheatOpen=()=>!$('cheatDlg').classList.contains('hidden');const cheatListOpen=()=>!$('cheatList').classList.contains('hidden');
+function closeCheatList(){show('cheatList',false);if(state==='paused'&&cheatPrev&&cheatPrev!=='paused')state=cheatPrev;cheatPrev=null;}
+function openCheat(){if(cheatOpen()||cheatListOpen()||state==='intro')return;cheatPrev=state;if(state==='play'||state==='clear')state='paused';$('cheatIn').value='';$('cheatMsg').textContent='';$('cheatMsg').className='';show('cheatDlg',true);$('cheatIn').focus();}
 function closeCheat(){show('cheatDlg',false);if(state==='paused'&&cheatPrev&&cheatPrev!=='paused')state=cheatPrev;cheatPrev=null;}
 function cheatLevel(code){code=String(code||'').toUpperCase().replace(/\s+/g,'');if(code==='FINAL')return MAXL;const m=code.match(/^N0*(\d{1,2})$/);if(!m)return 0;const n=+m[1];return n>=1&&n<=MAXL?n:0;}
 function jumpToLevel(n){show('cheatDlg',false);cheatPrev=null;['menu','over','hof','pause','gmenu','shipSel','cfg','info','saveDlg'].forEach(id=>{const el=$(id);if(el&&id!=='menu')el.classList.add('hidden');});
@@ -1665,6 +1674,7 @@ function jumpToLevel(n){show('cheatDlg',false);cheatPrev=null;['menu','over','ho
  banner(`NIVEL ${level}`,`CLAVE SECRETA · ${curEnvs()[envIndex].name} · OBJETIVO ${levelTarget(level)} NAVES`);toast('CLAVE ACEPTADA · ESTA PARTIDA NO ENTRA AL RANKING');}
 function cheatErr(t){$('cheatMsg').textContent=t;$('cheatMsg').className='err';const d=$('cheatDlg');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('cheatIn').select();}
 function tryCheat(){const code=String($('cheatIn').value||'').toUpperCase().replace(/\s+/g,'');const inGame=['play','clear','paused'].includes(cheatPrev);
+ if(code==='CHEATS'){show('cheatDlg',false);show('cheatList',true);$('btnCheatListClose').focus();return;}
  if(code==='JEFE'){if(!inGame)return cheatErr('PRIMERO EMPEZÁ UNA PARTIDA');if(!BOSS_PLAN[level])return cheatErr(`EL NIVEL ${level} NO TIENE JEFE · NIVELES CON JEFE: 10 20 30 40 50 60 73`);
   if(bossActive)return cheatErr('EL JEFE YA ESTÁ EN PANTALLA');if(bossDone)return cheatErr('YA LE GANASTE AL JEFE DE ESTE NIVEL');
   cheated=true;closeCheat();if(state==='clear')state='play';startBoss();toast('CLAVE ACEPTADA · ESTA PARTIDA NO ENTRA AL RANKING');return;}
@@ -1673,10 +1683,11 @@ function tryCheat(){const code=String($('cheatIn').value||'').toUpperCase().repl
  const n=cheatLevel(code);if(n){sfx.level&&sfx.level();jumpToLevel(n);if(code==='FINAL'){const go=()=>{if(level!==MAXL||!cheated||bossActive||bossDone)return;if(state==='play')startBoss();else setTimeout(go,500);};setTimeout(go,2600);}return;}
  cheatErr('CLAVE INCORRECTA');return;
  $('cheatMsg').textContent='CLAVE INCORRECTA';$('cheatMsg').className='err';const d=$('cheatDlg');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('cheatIn').select();}
-$('btnCheatOk').onclick=tryCheat;$('btnCheatNo').onclick=closeCheat;
+$('btnCheatOk').onclick=tryCheat;$('btnCheatListClose').onclick=closeCheatList;$('btnCheatNo').onclick=closeCheat;
 addEventListener('keyup',e=>{cheatKeys[e.key]=false;},true);addEventListener('blur',()=>{for(const k in cheatKeys)cheatKeys[k]=false;});
 addEventListener('keydown',e=>{const k=e.key;
  if(k==='F8'||k==='F9'){cheatKeys[k]=true;e.preventDefault();if(cheatKeys.F8&&cheatKeys.F9)openCheat();e.stopPropagation();return;}
+ if(cheatListOpen()){if(k==='Escape'||k==='Enter'){e.preventDefault();closeCheatList();}e.stopPropagation();return;}
  if(cheatOpen()){const ci=$('cheatIn');if(document.activeElement!==ci){ci.focus();if(k.length===1&&ci.value.length<8){ci.value+=k;e.preventDefault();}}if(k==='Enter'){e.preventDefault();tryCheat();}else if(k==='Escape'){e.preventDefault();closeCheat();}e.stopPropagation();}
 },true);
 addEventListener('keydown',e=>{const k=e.key;if(state==='intro'){if(k==='Enter'||k===' '||k==='Escape')finishIntro();return;}if(e.target.id==='initials'){if(k==='Enter')saveScore();return;}
