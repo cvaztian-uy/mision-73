@@ -36,7 +36,7 @@ h1{margin:26px 0 6px;font:600 48px Poppins,sans-serif;letter-spacing:.05em;backg
 @media(max-width:600px){h1{font-size:34px}.bajada{font-size:15px}}
 
 /* ===== CAJÓN DEL JUEGO: ancho completo · mitad de la pantalla de alto ===== */
-.juego{position:relative;display:block;width:100%;height:50vh;min-height:400px;max-height:760px;overflow:hidden;color:#fff;text-decoration:none;cursor:pointer;background:#02040a;
+.juego{position:relative;display:block;width:100%;height:50vh;min-height:450px;max-height:760px;overflow:hidden;color:#fff;text-decoration:none;cursor:pointer;background:#02040a;
  border-top:1px solid rgba(43,184,240,.35);border-bottom:1px solid rgba(82,208,99,.35);animation:sube .8s ease both}
 @keyframes sube{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 .juego .fondo{position:absolute;top:0;bottom:0;left:43%;width:80%;background:url(mision73-fondo-v2.jpg) 50% 50%/cover no-repeat;transform-origin:70% 50%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 12%,#000 42%);mask-image:linear-gradient(90deg,transparent 0%,transparent 12%,#000 42%);animation:neb 60s linear infinite,zoom 24s ease-in-out infinite alternate}
@@ -78,8 +78,14 @@ h1{margin:26px 0 6px;font:600 48px Poppins,sans-serif;letter-spacing:.05em;backg
 .info .kicker span{padding:5px 10px;border-radius:999px;background:rgba(82,208,99,.14);border:1px solid rgba(82,208,99,.45)}
 .info .kicker span.c{color:#7dd3fc;background:rgba(0,166,230,.14);border-color:rgba(0,166,230,.45)}
 .info h2{margin:0;font:900 clamp(30px,5.4vh,58px) Orbitron,sans-serif;letter-spacing:.05em;line-height:1.05;text-shadow:0 0 24px rgba(70,150,255,.45)}
-.info .lema{margin:1vh 0 2vh;font:700 clamp(12px,1.9vh,17px) 'Exo 2',sans-serif;letter-spacing:.22em;color:#ffd36b}
-.info p.desc{text-shadow:0 1px 8px rgba(2,4,10,.9);margin:0 0 3vh;font-size:clamp(14px,1.9vh,17px);line-height:1.55;color:#d6e2ec}
+.info .lema{margin:.8vh 0 1.6vh;font:700 clamp(12px,1.9vh,17px) 'Exo 2',sans-serif;letter-spacing:.22em;color:#ffd36b}
+.info p.desc{text-shadow:0 1px 8px rgba(2,4,10,.9);margin:0 0 2.6vh;font-size:clamp(14px,1.9vh,17px);line-height:1.55;color:#d6e2ec}
+.vistas{margin:-1vh 0 2.4vh}
+.vistas b{display:block;margin-bottom:6px;font:700 11px Inter,sans-serif;letter-spacing:.16em;color:#9fb4c6;text-transform:uppercase}
+.vistas ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.vistas li{display:flex;align-items:center;gap:8px;padding:6px 11px 6px 8px;border-radius:9px;background:rgba(8,18,34,.72);border:1px solid rgba(125,211,252,.3);font:700 11px Orbitron,sans-serif;letter-spacing:.08em;color:#e6f6ff;white-space:nowrap}
+.vistas li svg{width:18px;height:18px;flex:none;color:#7dd3fc}
+.vistas li small{display:none}
 .jugar{display:inline-flex;align-items:center;gap:14px;padding:16px 34px;border-radius:14px;background:linear-gradient(90deg,#2bb8f0,#52d063);font:800 clamp(16px,2.4vh,22px) Orbitron,sans-serif;letter-spacing:.12em;color:#fff;
  box-shadow:0 10px 30px rgba(43,184,240,.35);animation:late 2.4s ease-in-out infinite;transition:transform .2s}
 .jugar svg{width:1.1em;height:1.1em}
@@ -94,6 +100,7 @@ h1{margin:26px 0 6px;font:600 48px Poppins,sans-serif;letter-spacing:.05em;backg
  .juego .dentro{flex-direction:column;padding:28px 22px 34px;gap:26px;text-align:center}
  .escena{height:auto;width:min(58vw,260px)}.caja{height:auto;aspect-ratio:.78;transform:rotateY(14deg)}
  .info .kicker{justify-content:center}
+ .vistas ul{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 footer{padding:18px;text-align:center;font-size:13px;color:var(--sub)}
@@ -131,6 +138,11 @@ footer{padding:18px;text-align:center;font-size:13px;color:var(--sub)}
     <h2>MISION 73</h2>
     <div class="lema">INVASION vs SOBREVIVENCIA</div>
     <p class="desc">Arcade espacial en 3D: defendé el planeta de la invasión en 73 niveles, enfrentá jefes gigantes y atravesá portales que potencian tu nave.</p>
+    <div class="vistas"><b>Jugalo en 3 vistas de cámara</b><ul>
+     <li title="Desde adentro de la nave (1ª persona)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2-6 5-9 9-9s7 3 9 9"/><path d="M3 15h18"/><path d="M8 15l1-4h6l1 4"/><circle cx="12" cy="19" r="1.5"/></svg>CABINA <small>1ª persona</small></li>
+     <li title="En perspectiva, desde atrás de la nave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l7 12H5z"/><path d="M9 20h6"/><path d="M12 16v4"/></svg>3ª PERSONA <small>desde atrás</small></li>
+     <li title="Desde arriba, como el arcade clásico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7l3 8-3-2-3 2z"/></svg>CENITAL <small>desde arriba</small></li>
+    </ul></div>
     <span class="jugar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>JUEGA GRATIS</span>
     <div class="nota">Se juega en el navegador, sin instalar nada · Recomendado con teclado</div>
    </div>
