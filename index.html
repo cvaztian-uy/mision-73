@@ -1228,7 +1228,7 @@ let score=0,lives=5,level=1,levelKills=0,streak=0,weaponLv=1,shield=0,turbo=0,in
 const XMAX=128;let yaw=0,yawV=0,px=0,pvx=0,py=0,pvy=0,fireCd=0,formX=0,diveTimer=3,fTimer=2.5,waveDelay=2.5,shake=0;
 const input={left:false,right:false,up:false,down:false,fire:false};
 const timers=[];const later=(s,fn)=>timers.push({t:s,fn});
-const levelTarget=l=>l===1?50:(l-1)*100;
+const levelTarget=l=>l===1?50:Math.min(1000,(l-1)*100); // tope: 1000 naves por pantalla
 const WEAP=['','BLASTER','DOBLE','TRIPLE','CUÁDRUPLE','PLASMA X5'];
 const PATTERNS=[null,[[0,0]],[[-3.75,0],[3.75,0]],[[0,0],[-2.4,-.07],[2.4,.07]],[[-2.4,0],[2.4,0],[-4,-.09],[4,.09]],[[0,0],[-2.4,-.05],[2.4,.05],[-4,-.11],[4,.11]]];
 const DEF_HOF=[['SEB',50000,9],['URB',40000,8],['NEO',30000,6],['ACE',25000,5],['GAL',20000,5],['ARK',15000,4],['ZAP',10000,3],['MAX',7500,3],['RAY',5000,2],['JET',2500,1]].map(([n,s,l])=>({n,s,l}));
@@ -1654,7 +1654,7 @@ function setMenuSel(i){const L=visOpts();menuSel=(i+L.length)%L.length;document.
 function activate(i){ac();i=+visOpts()[i].dataset.i;if(i===6)openShipSel();else if(i===5)openLoadDlg('menu');else if(i===0)startIntro();else if(i===1)toast('MODO 2 JUGADORES (POR TURNOS) · PRÓXIMAMENTE');else if(i===2)openHof();else if(i===3)openCfg();else openInfo();}
 document.querySelectorAll('.opt').forEach(o=>{o.addEventListener('mouseenter',()=>{const k=visOpts().indexOf(o);if(k>=0&&menuSel!==k)setMenuSel(k);});o.addEventListener('click',()=>{const k=visOpts().indexOf(o);setMenuSel(k);activate(k);});});
 const hofOpen=()=>!$('hof').classList.contains('hidden');
-/* ===== CLAVES SECRETAS: F8 + F9 abre la ventana · FINAL = nivel 73 · N01..N73 = ese nivel ===== */
+/* ===== CLAVES SECRETAS: F8 + F9 abre la ventana · FINAL = pelea final (2 robots) · N01..N73 = ese nivel · JEFE = jefe del nivel actual · ARMA = PLASMA X5 + bombas ===== */
 const cheatKeys={};let cheatPrev=null;
 const cheatOpen=()=>!$('cheatDlg').classList.contains('hidden');
 function openCheat(){if(cheatOpen()||state==='intro')return;cheatPrev=state;if(state==='play'||state==='clear')state='paused';$('cheatIn').value='';$('cheatMsg').textContent='';$('cheatMsg').className='';show('cheatDlg',true);$('cheatIn').focus();}
@@ -1663,7 +1663,15 @@ function cheatLevel(code){code=String(code||'').toUpperCase().replace(/\s+/g,'')
 function jumpToLevel(n){show('cheatDlg',false);cheatPrev=null;['menu','over','hof','pause','gmenu','shipSel','cfg','info','saveDlg'].forEach(id=>{const el=$(id);if(el&&id!=='menu')el.classList.add('hidden');});
  const m=$('menu');m.style.opacity=1;m.style.pointerEvents='';startGame();cheated=true;level=n;levelKills=0;applyEnv(level-1);
  banner(`NIVEL ${level}`,`CLAVE SECRETA · ${curEnvs()[envIndex].name} · OBJETIVO ${levelTarget(level)} NAVES`);toast('CLAVE ACEPTADA · ESTA PARTIDA NO ENTRA AL RANKING');}
-function tryCheat(){const n=cheatLevel($('cheatIn').value);if(n){sfx.level&&sfx.level();jumpToLevel(n);return;}
+function cheatErr(t){$('cheatMsg').textContent=t;$('cheatMsg').className='err';const d=$('cheatDlg');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('cheatIn').select();}
+function tryCheat(){const code=String($('cheatIn').value||'').toUpperCase().replace(/\s+/g,'');const inGame=['play','clear','paused'].includes(cheatPrev);
+ if(code==='JEFE'){if(!inGame)return cheatErr('PRIMERO EMPEZÁ UNA PARTIDA');if(!BOSS_PLAN[level])return cheatErr(`EL NIVEL ${level} NO TIENE JEFE · NIVELES CON JEFE: 10 20 30 40 50 60 73`);
+  if(bossActive)return cheatErr('EL JEFE YA ESTÁ EN PANTALLA');if(bossDone)return cheatErr('YA LE GANASTE AL JEFE DE ESTE NIVEL');
+  cheated=true;closeCheat();if(state==='clear')state='play';startBoss();toast('CLAVE ACEPTADA · ESTA PARTIDA NO ENTRA AL RANKING');return;}
+ if(code==='ARMA'){if(!inGame)return cheatErr('PRIMERO EMPEZÁ UNA PARTIDA');weaponLv=5;bombs=Math.max(bombs,5);lastW=-1;cheated=true;closeCheat();
+  toast('ARMA AL MÁXIMO · PLASMA X5 + 5 BOMBAS ATÓMICAS');return;}
+ const n=cheatLevel(code);if(n){sfx.level&&sfx.level();jumpToLevel(n);if(code==='FINAL'){const go=()=>{if(level!==MAXL||!cheated||bossActive||bossDone)return;if(state==='play')startBoss();else setTimeout(go,500);};setTimeout(go,2600);}return;}
+ cheatErr('CLAVE INCORRECTA');return;
  $('cheatMsg').textContent='CLAVE INCORRECTA';$('cheatMsg').className='err';const d=$('cheatDlg');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('cheatIn').select();}
 $('btnCheatOk').onclick=tryCheat;$('btnCheatNo').onclick=closeCheat;
 addEventListener('keyup',e=>{cheatKeys[e.key]=false;},true);addEventListener('blur',()=>{for(const k in cheatKeys)cheatKeys[k]=false;});
