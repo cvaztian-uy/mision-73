@@ -247,6 +247,9 @@ body.playing #btnMute{right:16px;bottom:5px;width:42px;height:42px}
 #hofNet{margin:-10px 0 12px;font-family:'Orbitron';font-size:10px;letter-spacing:.14em;color:#4ade80}#hofNet.off{color:#fbbf24}
 #hofT{width:100%;border-collapse:collapse;font-family:'Orbitron';font-weight:700;font-size:14px}
 #hofT td{padding:7px 4px;color:#e0f2ff}#hofT td.lv{color:#7dd3fc;text-align:center}#hofT tr:first-child td{color:var(--gold)}#hofT td:first-child{color:#ff6b6b;text-align:left}#hofT td:last-child{text-align:right}
+#cheatIn{width:200px;text-align:center;font-family:'Orbitron';font-size:22px;letter-spacing:.12em;text-transform:uppercase;background:#000;color:var(--gold);border:2px solid #38bdf8;border-radius:8px;padding:10px;margin:8px auto;display:block;outline:none}
+#cheatMsg{min-height:18px;margin:6px 0 4px}#cheatMsg.err{color:#ff6b6b!important}
+#cheatDlg .box{animation:none}#cheatDlg.shake .box{animation:chShake .35s}@keyframes chShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #initials{width:150px;text-align:center;font-family:'Orbitron';font-size:22px;text-transform:uppercase;background:#000;color:var(--gold);border:2px solid #38bdf8;border-radius:8px;padding:10px;margin:8px auto;display:block}
 #touch{position:fixed;left:0;right:0;bottom:66px;z-index:21;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
 #touch button{pointer-events:auto;width:74px;height:74px;border-radius:50%;font-size:24px;color:#fff;background:rgba(20,40,80,.45);border:2px solid rgba(125,211,252,.55)}
@@ -358,6 +361,7 @@ body.touch #tools{bottom:auto;left:auto;top:130px;right:8px}
   <p id="gfCount" class="gcount"></p><a id="gfShop" class="gshop" href="https://urbantis.uy/shop/" target="_blank" rel="noopener">VER EN URBANTIS SHOP ↗</a>
   <div class="gbtns" id="gfBtns"><button id="gfYes" class="gyes">VER AHORA <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button><button id="gfNo" class="gno">NO, GRACIAS</button></div></div></div>
 <div id="pause" class="overlay hidden"><div class="box"><h2>PAUSA</h2><p>P o ESC para continuar</p><button id="btnResume">CONTINUAR</button><button id="btnPauseCfg">CONFIGURACIÓN</button><button id="btnQuit">MENÚ PRINCIPAL</button></div></div>
+<div id="cheatDlg" class="overlay hidden"><div class="box"><h2>CLAVE SECRETA</h2><p>Escribí la clave y apretá ENTER</p><input id="cheatIn" maxlength="8" autocomplete="off" spellcheck="false"><p id="cheatMsg"></p><button id="btnCheatOk">ACEPTAR</button> <button id="btnCheatNo">CANCELAR</button></div></div>
 <div id="hof" class="overlay hidden"><div class="box"><h2>RANKING</h2><p id="hofNet"></p><table id="hofT"></table><button id="btnHofBack">VOLVER</button></div></div>
 <div id="over" class="overlay hidden"><div class="box"><h2 class="red" id="overT">GAME OVER</h2><p id="overScore"></p>
   <div id="initWrap"><p class="px" style="font-size:10px;color:#ffd36b">¡NUEVO RÉCORD! TUS INICIALES</p><input id="initials" maxlength="3" autocomplete="off"><button id="btnSave">GUARDAR</button></div>
@@ -1501,14 +1505,15 @@ function levelClear(){if(state!=='play')return;if(BOSS_PLAN[level]&&!bossDone){s
  later(5.6,()=>{warp=false;});
  later(6,()=>{banner(`NIVEL ${level}`,`${curEnvs()[envIndex].name} · OBJETIVO ${levelTarget(level)} NAVES`);state='play';waveDelay=2.6;});}
 
-function startGame(){clearWorld();portalCD=40;gifts=0;giftSpawned=false;makeGiftPlan();updateWings();bombs=0;bombKills=0;score=0;lives=5;level=1;levelKills=0;streak=0;weaponLv=1;shield=0;turbo=0;invuln=2;dead=false;px=0;pvx=0;py=0;pvy=0;
+let cheated=false;
+function startGame(){cheated=false;clearWorld();portalCD=40;gifts=0;giftSpawned=false;makeGiftPlan();updateWings();bombs=0;bombKills=0;score=0;lives=5;level=1;levelKills=0;streak=0;weaponLv=1;shield=0;turbo=0;invuln=2;dead=false;px=0;pvx=0;py=0;pvy=0;
  ship.visible=true;ship.rotation.set(0,0,0);yaw=0;yawV=0;setCam(camMode,true);applyEnv(0);state='play';waveDelay=2.6;diveTimer=4;fTimer=3;
  show('menu',false);show('hud',true);document.body.classList.add('playing');lastLives=-1;
  banner('NIVEL 1',`${curEnvs()[0].name} · OBJETIVO 50 NAVES`);sfx.start();}
 function toMenu(){clearWorld();wings.forEach(w=>{w.g.visible=false;w.sh.visible=false;});state='menu';show('gmenu',false);refreshCont();defSel();ship.scale.setScalar(1);dead=false;ship.visible=true;shield=0;invuln=0;shieldMesh.visible=false;['hud','pause','over','hof'].forEach(id=>show(id,false));
  show('menu',true);document.body.classList.remove('playing');warp=false;$('mHi').textContent=pad(hof[0].s);$('mHiN').textContent=hof[0].n||'';$('mScore').textContent=pad(score);menuEnvT=0;applyMenuBg();}
-function gameOver(win=false){state='over';const h=$('overT');h.textContent=win?'¡MISIÓN CUMPLIDA!':'GAME OVER';h.classList.toggle('red',!win);show('over',true);syncHof();$('overScore').textContent=`PUNTAJE FINAL: ${pad(score)} · NIVEL ${level} DE ${MAXL}`;
- const q=score>0&&(hof.length<10||score>hof[hof.length-1].s);show('initWrap',q);if(q){$('initials').value='';setTimeout(()=>$('initials').focus(),50);}}
+function gameOver(win=false){state='over';const h=$('overT');h.textContent=win?'¡MISIÓN CUMPLIDA!':'GAME OVER';h.classList.toggle('red',!win);show('over',true);syncHof();$('overScore').textContent=`PUNTAJE FINAL: ${pad(score)} · NIVEL ${level} DE ${MAXL}`+(cheated?' · PARTIDA CON CLAVE SECRETA (NO ENTRA AL RANKING)':'');
+ const q=!cheated&&score>0&&(hof.length<10||score>hof[hof.length-1].s);show('initWrap',q);if(q){$('initials').value='';setTimeout(()=>$('initials').focus(),50);}}
 function saveScore(){const n=(($('initials').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'')+'---').slice(0,3);
  hof.push({n,s:score,l:level});hof.sort((a,b)=>b.s-a.s);hof=hof.slice(0,10);store.set('neoarcade_hof',hof);show('initWrap',false);show('over',false);openHof();sendScore({n,s:score,l:level});}
 function openHof(){drawHof();show('hof',true);syncHof();}
@@ -1649,6 +1654,23 @@ function setMenuSel(i){const L=visOpts();menuSel=(i+L.length)%L.length;document.
 function activate(i){ac();i=+visOpts()[i].dataset.i;if(i===6)openShipSel();else if(i===5)openLoadDlg('menu');else if(i===0)startIntro();else if(i===1)toast('MODO 2 JUGADORES (POR TURNOS) · PRÓXIMAMENTE');else if(i===2)openHof();else if(i===3)openCfg();else openInfo();}
 document.querySelectorAll('.opt').forEach(o=>{o.addEventListener('mouseenter',()=>{const k=visOpts().indexOf(o);if(k>=0&&menuSel!==k)setMenuSel(k);});o.addEventListener('click',()=>{const k=visOpts().indexOf(o);setMenuSel(k);activate(k);});});
 const hofOpen=()=>!$('hof').classList.contains('hidden');
+/* ===== CLAVES SECRETAS: F8 + F9 abre la ventana · FINAL = nivel 73 · N01..N73 = ese nivel ===== */
+const cheatKeys={};let cheatPrev=null;
+const cheatOpen=()=>!$('cheatDlg').classList.contains('hidden');
+function openCheat(){if(cheatOpen()||state==='intro')return;cheatPrev=state;if(state==='play'||state==='clear')state='paused';$('cheatIn').value='';$('cheatMsg').textContent='';$('cheatMsg').className='';show('cheatDlg',true);$('cheatIn').focus();}
+function closeCheat(){show('cheatDlg',false);if(state==='paused'&&cheatPrev&&cheatPrev!=='paused')state=cheatPrev;cheatPrev=null;}
+function cheatLevel(code){code=String(code||'').toUpperCase().replace(/\s+/g,'');if(code==='FINAL')return MAXL;const m=code.match(/^N0*(\d{1,2})$/);if(!m)return 0;const n=+m[1];return n>=1&&n<=MAXL?n:0;}
+function jumpToLevel(n){show('cheatDlg',false);cheatPrev=null;['menu','over','hof','pause','gmenu','shipSel','cfg','info','saveDlg'].forEach(id=>{const el=$(id);if(el&&id!=='menu')el.classList.add('hidden');});
+ const m=$('menu');m.style.opacity=1;m.style.pointerEvents='';startGame();cheated=true;level=n;levelKills=0;applyEnv(level-1);
+ banner(`NIVEL ${level}`,`CLAVE SECRETA · ${curEnvs()[envIndex].name} · OBJETIVO ${levelTarget(level)} NAVES`);toast('CLAVE ACEPTADA · ESTA PARTIDA NO ENTRA AL RANKING');}
+function tryCheat(){const n=cheatLevel($('cheatIn').value);if(n){sfx.level&&sfx.level();jumpToLevel(n);return;}
+ $('cheatMsg').textContent='CLAVE INCORRECTA';$('cheatMsg').className='err';const d=$('cheatDlg');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('cheatIn').select();}
+$('btnCheatOk').onclick=tryCheat;$('btnCheatNo').onclick=closeCheat;
+addEventListener('keyup',e=>{cheatKeys[e.key]=false;},true);addEventListener('blur',()=>{for(const k in cheatKeys)cheatKeys[k]=false;});
+addEventListener('keydown',e=>{const k=e.key;
+ if(k==='F8'||k==='F9'){cheatKeys[k]=true;e.preventDefault();if(cheatKeys.F8&&cheatKeys.F9)openCheat();e.stopPropagation();return;}
+ if(cheatOpen()){const ci=$('cheatIn');if(document.activeElement!==ci){ci.focus();if(k.length===1&&ci.value.length<8){ci.value+=k;e.preventDefault();}}if(k==='Enter'){e.preventDefault();tryCheat();}else if(k==='Escape'){e.preventDefault();closeCheat();}e.stopPropagation();}
+},true);
 addEventListener('keydown',e=>{const k=e.key;if(state==='intro'){if(k==='Enter'||k===' '||k==='Escape')finishIntro();return;}if(e.target.id==='initials'){if(k==='Enter')saveScore();return;}
  if(!$('cfg').classList.contains('hidden')){if(k==='Escape')closeCfg();return;}
  if(e.target.id==='saveName'){if(k==='Enter')doSave();else if(k==='Escape')show('saveDlg',false);return;}
@@ -1712,7 +1734,7 @@ $('mp3In').onchange=async e=>{const files=[...e.target.files].filter(f=>/\.mp3$/
  for(const f of files){const sg={name:f.name.replace(/\.mp3$/i,''),blob:f};const id=await idb.add({name:sg.name,blob:f});if(id!=null)sg.id=id;songs.push(sg);}
  e.target.value='';if(files.length){toast(files.length+' CANCIÓN'+(files.length>1?'ES':'')+' AGREGADA'+(files.length>1?'S':''));cfg.musOn=true;saveCfg();syncCfg();playSong(first);}else renderPL();};
 /* ===== guardar y continuar partida ===== */
-function saveGame(key){const d={v:1,score,lives,level,levelKills,streak,weaponLv,bombs,bombKills,turbo,camMode,diff:cfg.diff,gifts,at:Date.now()};store.set(key,d);return d;}
+function saveGame(key){const d={v:1,score,lives,level,levelKills,streak,weaponLv,bombs,bombKills,turbo,camMode,diff:cfg.diff,gifts,ch:cheated?1:0,at:Date.now()};store.set(key,d);return d;}
 function getSaves(){let L=store.get('neo_saves',null);if(!Array.isArray(L)){L=[];const old=store.get('neo_save',null);if(old&&old.v===1)L.push({id:Date.now(),name:'Partida guardada',at:old.at||Date.now(),d:old});store.set('neo_saves',L);try{localStorage.removeItem('neo_save');}catch(e){}}return L;}
 function hasSave(){return getSaves().length>0;}
 function refreshCont(){$('optCont').classList.toggle('hidden',!hasSave());}
@@ -1732,7 +1754,7 @@ function renderSaves(){const L=getSaves();const el=$('loadList');if(!L.length){e
 function loadGame(key){const d=store.get(key,null);if(!d||d.v!==1){toast('NO HAY PARTIDA GUARDADA');return;}
  if(d.diff!==undefined)cfg.diff=d.diff;camMode=d.camMode||2;startGame();
  score=d.score;lives=d.lives;level=d.level;levelKills=d.levelKills;streak=d.streak;weaponLv=d.weaponLv;bombs=d.bombs;bombKills=d.bombKills;turbo=d.turbo||0;
- gifts=d.gifts||0;updateWings();lastLives=-1;lastStreak=-1;lastW=-1;applyEnv(level-1);banner(`NIVEL ${level}`,`PARTIDA RECUPERADA · ${ENVS[envIndex].name}`);}
+ gifts=d.gifts||0;cheated=!!d.ch;updateWings();lastLives=-1;lastStreak=-1;lastW=-1;applyEnv(level-1);banner(`NIVEL ${level}`,`PARTIDA RECUPERADA · ${ENVS[envIndex].name}`);}
 function openGMenu(){if(state!=='play'&&state!=='clear')return;prevState=state;state='paused';$('gmNote').textContent='';show('gmenu',true);}
 function closeGMenu(){show('gmenu',false);if(state==='paused'){state=prevState;}}
 $('btnGMenu').onclick=openGMenu;$('gmCont').onclick=closeGMenu;

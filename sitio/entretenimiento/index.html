@@ -23,7 +23,7 @@ header{position:absolute;top:17px;right:24px;z-index:5}
 .pill svg{width:18px;height:18px}.pill .sol{display:none}body.claro .pill{background:#1f2933;border-color:#1f2933;color:#fff}body.claro .pill .sol{display:block}body.claro .pill .luna{display:none}
 @media(max-width:700px){.pill #temaTxt{display:none}.pill{padding:0 10px}}
 main{flex:1}
-.cabeza{text-align:center;padding:74px 20px 0}
+.cabeza{text-align:center;padding:34px 20px 0}
 .cabeza a{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none}
 .isoW{position:relative;display:block}.iso{width:92px;height:auto;display:block}
 .isoBrillo{position:absolute;inset:0;background:linear-gradient(135deg,transparent 0%,transparent 38%,rgba(255,255,255,.55) 46%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.55) 54%,transparent 62%,transparent 100%);background-size:300% 300%;
@@ -31,12 +31,12 @@ main{flex:1}
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 856 480'%3E%3Cpath d='M0 88A428.7 428.7 0 0 0 855 88H742A319.5 319.5 0 0 1 113 88Z'/%3E%3Cpath d='M126 0V33A302 302 0 0 0 730 33V0H595V33A167 167 0 0 1 261 33V0Z'/%3E%3C/svg%3E") center/contain no-repeat;animation:isoBrillo 20s infinite linear}
 @keyframes isoBrillo{0%{opacity:1;background-position:100% 100%}8%{opacity:1;background-position:0 0}8.1%,49.9%{opacity:0;background-position:0 0}50%{opacity:1;background-position:0 0}58%{opacity:1;background-position:100% 100%}58.1%,100%{opacity:0;background-position:100% 100%}}
 .marca{margin-top:10px;font:500 19px Poppins,sans-serif;letter-spacing:-.01em;color:var(--marca);white-space:nowrap}.marca span{color:#2bb8f0}
-h1{margin:26px 0 6px;font:600 48px Poppins,sans-serif;letter-spacing:.05em;background:linear-gradient(90deg,#2bb8f0,#52d063);-webkit-background-clip:text;background-clip:text;color:transparent}
-.bajada{margin:0 0 34px;font-size:17px;color:var(--sub)}
+h1{margin:16px 0 4px;font:600 45.6px Poppins,sans-serif;letter-spacing:.05em;background:linear-gradient(90deg,#2bb8f0,#52d063);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bajada{margin:0 0 24px;font-size:17px;color:var(--sub)}
 @media(max-width:600px){h1{font-size:34px}.bajada{font-size:15px}}
 
 /* ===== CAJÓN DEL JUEGO: ancho completo · mitad de la pantalla de alto ===== */
-.juego{position:relative;display:block;width:100%;height:50vh;min-height:450px;max-height:760px;overflow:hidden;color:#fff;text-decoration:none;cursor:pointer;background:#02040a;
+.juego{position:relative;display:block;width:100%;height:50vh;min-height:440px;max-height:760px;overflow:hidden;color:#fff;text-decoration:none;cursor:pointer;background:#02040a;
  border-top:1px solid rgba(43,184,240,.35);border-bottom:1px solid rgba(82,208,99,.35);animation:sube .8s ease both}
 @keyframes sube{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 .juego .fondo{position:absolute;top:0;bottom:0;left:43%;width:80%;background:url(mision73-fondo-v2.jpg) 50% 50%/cover no-repeat;transform-origin:70% 50%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 12%,#000 42%);mask-image:linear-gradient(90deg,transparent 0%,transparent 12%,#000 42%);animation:neb 60s linear infinite,zoom 24s ease-in-out infinite alternate}
@@ -66,7 +66,7 @@ h1{margin:26px 0 6px;font:600 48px Poppins,sans-serif;letter-spacing:.05em;backg
  background:linear-gradient(180deg,#fff 0%,#bfefff 30%,#3aa0ff 48%,#0b3d91 50%,#ffd36b 54%,#ff7a18 80%,#b3240a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
  filter:drop-shadow(0 0 10px rgba(70,150,255,.6)) drop-shadow(0 3px 0 rgba(0,0,0,.75))}
 .tapa .sub{display:inline-block;margin-top:2.4cqh;padding:1.2cqw 2.4cqw 4px calc(8px + .2em);font:700 4.1cqw 'Exo 2',sans-serif;letter-spacing:.2em;color:#ffd36b;background:rgba(6,16,38,.62);border:1px solid rgba(125,211,252,.35);text-shadow:0 0 8px rgba(255,180,60,.7);white-space:nowrap}
-.tapa .pie{position:absolute;left:0;right:0;bottom:0;padding:2.6% 5%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(0deg,rgba(2,4,10,.92),rgba(2,4,10,0));font:700 3.4cqw Orbitron,sans-serif;letter-spacing:.12em;color:#cfe6ff}
+.tapa .pie{position:absolute;left:0;right:0;bottom:0;padding:2.6% 5%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(0deg,rgba(2,4,10,.92),rgba(2,4,10,0));font:700 3cqw Orbitron,sans-serif;letter-spacing:.08em;color:#cfe6ff;white-space:nowrap;gap:3cqw}
 .tapa .pie em{font-style:normal;color:#ffd36b}
 .tapa::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 58%,transparent 70%);background-size:250% 100%;background-position:150% 0;animation:rafaga 10s ease-in-out 5s infinite;mix-blend-mode:screen;pointer-events:none}
 .tapa::before{content:"";position:absolute;inset:0;z-index:2;border-radius:6px;background:linear-gradient(100deg,rgba(255,255,255,.14),transparent 22%,transparent 78%,rgba(255,255,255,.06));pointer-events:none}
@@ -118,7 +118,7 @@ footer{padding:18px;text-align:center;font-size:13px;color:var(--sub)}
  <div class="cabeza">
   <a href="/"><span class="isoW"><svg class="iso" role="img" aria-label="Urbantis" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 480"><path fill="#00A6E6" d="M0 88A428.7 428.7 0 0 0 855 88H742A319.5 319.5 0 0 1 113 88Z"/><path fill="#52D063" d="M126 0V33A302 302 0 0 0 730 33V0H595V33A167 167 0 0 1 261 33V0Z"/></svg><i class="isoBrillo"></i></span><div class="marca">urbantis <span>group</span></div></a>
   <h1>ENTRETENIMIENTO</h1>
-  <p class="bajada">Juegos creados para jugar gratis, desde tu navegador.</p>
+  <p class="bajada">Juegos gratis creados para jugar en tu navegador.</p>
  </div>
 
  <a class="juego" href="mision73/" aria-label="Jugar gratis a MISION 73">
@@ -130,7 +130,7 @@ footer{padding:18px;text-align:center;font-size:13px;color:var(--sub)}
      <div class="arte"></div>
      <div class="banda"><b>URBANTIS ENTRETENIMIENTO</b></div>
      <div class="titulo"><div class="logo">MISION 73</div><div class="sub">INVASION vs SOBREVIVENCIA</div></div>
-     <div class="pie"><span>73 NIVELES · 3 NAVES</span><em>GRATIS</em></div>
+     <div class="pie"><span>73 NIVELES · 3 NAVES · 3 CÁMARAS</span><em>GRATIS</em></div>
     </div>
    </div></div>
    <div class="info">
