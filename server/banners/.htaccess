@@ -1,0 +1,8 @@
+# MISION 73 · banners: permite que el juego (también la copia de GitHub) cargue las imágenes
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpg|json)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=300"
+  </FilesMatch>
+</IfModule>
+Options -Indexes

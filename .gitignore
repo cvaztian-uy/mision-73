@@ -1,2 +1,4 @@
 server/config.php
 server/.sembrado
+server/banners/*.jpg
+server/banners/lista.json
