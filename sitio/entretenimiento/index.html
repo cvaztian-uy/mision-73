@@ -39,9 +39,8 @@ h1{margin:26px 0 6px;font:600 48px Poppins,sans-serif;letter-spacing:.05em;backg
 .juego{position:relative;display:block;width:100%;height:50vh;min-height:400px;max-height:760px;overflow:hidden;color:#fff;text-decoration:none;cursor:pointer;background:#02040a;
  border-top:1px solid rgba(43,184,240,.35);border-bottom:1px solid rgba(82,208,99,.35);animation:sube .8s ease both}
 @keyframes sube{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
-.juego .fondo{position:absolute;top:-4%;bottom:-4%;left:30%;right:-12%;background:url(mision73-fondo.jpg) 70% 50%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%);animation:neb 60s linear infinite,zoom 30s ease-in-out infinite alternate}
+.juego .fondo{position:absolute;top:0;bottom:0;left:30%;right:-6%;width:76%;height:100%;object-fit:cover;object-position:50% 50%;background:#02040a;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%);animation:neb 60s linear infinite}
 @keyframes neb{0%{filter:hue-rotate(0deg) saturate(1.1)}100%{filter:hue-rotate(360deg) saturate(1.1)}}
-@keyframes zoom{0%{transform:scale(1) translateX(0)}100%{transform:scale(1.08) translateX(-1.5%)}}
 .juego .estrellas{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 33% 68%,#cfe8ff,transparent),radial-gradient(1.5px 1.5px at 52% 14%,#fff,transparent),radial-gradient(1px 1px at 71% 81%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 33%,#bfe3ff,transparent),radial-gradient(1px 1px at 24% 88%,#fff,transparent),radial-gradient(1px 1px at 63% 42%,#fff,transparent),radial-gradient(1.5px 1.5px at 94% 64%,#fff,transparent);animation:titila 4s ease-in-out infinite alternate}
 @keyframes titila{0%{opacity:.35}100%{opacity:1}}
 .juego .velo{position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,4,10,.82) 0%,rgba(2,4,10,.45) 42%,rgba(2,4,10,0) 70%),linear-gradient(0deg,rgba(2,4,10,.6),transparent 40%)}
@@ -88,7 +87,7 @@ h1{margin:26px 0 6px;font:600 48px Poppins,sans-serif;letter-spacing:.05em;backg
 
 @media(max-width:760px){
  .juego{height:auto;min-height:0;max-height:none}
- .juego .fondo{left:-20%;right:-20%;-webkit-mask-image:none;mask-image:none;opacity:.55}
+ .juego .fondo{left:0;right:0;width:100%;-webkit-mask-image:none;mask-image:none;opacity:.55}
  .juego .velo{background:linear-gradient(0deg,rgba(2,4,10,.92) 0%,rgba(2,4,10,.55) 55%,rgba(2,4,10,.25) 100%)}
  .juego .dentro{flex-direction:column;padding:28px 22px 34px;gap:26px;text-align:center}
  .escena{height:auto;width:min(58vw,260px)}.caja{height:auto;aspect-ratio:.78;transform:rotateY(14deg)}
@@ -110,11 +109,11 @@ footer{padding:18px;text-align:center;font-size:13px;color:var(--sub)}
  <div class="cabeza">
   <a href="/"><span class="isoW"><svg class="iso" role="img" aria-label="Urbantis" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 480"><path fill="#00A6E6" d="M0 88A428.7 428.7 0 0 0 855 88H742A319.5 319.5 0 0 1 113 88Z"/><path fill="#52D063" d="M126 0V33A302 302 0 0 0 730 33V0H595V33A167 167 0 0 1 261 33V0Z"/></svg><i class="isoBrillo"></i></span><div class="marca">urbantis <span>group</span></div></a>
   <h1>ENTRETENIMIENTO</h1>
-  <p class="bajada">Juegos creados en Uruguay para jugar gratis, desde el navegador.</p>
+  <p class="bajada">Juegos creados para jugar gratis, desde tu navegador.</p>
  </div>
 
  <a class="juego" href="mision73/" aria-label="Jugar gratis a MISION 73">
-  <div class="fondo"></div><div class="estrellas"></div><div class="velo"></div>
+  <video class="fondo" autoplay muted loop playsinline preload="auto" poster="mision73-fondo.jpg" aria-hidden="true"><source src="mision73-orbita.mp4" type="video/mp4"></video><div class="estrellas"></div><div class="velo"></div>
   <div class="dentro">
    <div class="escena"><div class="caja">
     <div class="lomo"></div>
@@ -140,6 +139,7 @@ footer{padding:18px;text-align:center;font-size:13px;color:var(--sub)}
 <script>
 (function(){const b=document.body,t=document.getElementById('temaTxt');let m='oscuro';try{m=localStorage.getItem('urb_tema')||'oscuro'}catch(e){}
  const ap=()=>{b.classList.toggle('claro',m==='claro');t.textContent=m==='claro'?'Oscuro':'Claro'};ap();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.querySelector('.juego video');if(v){v.removeAttribute('autoplay');v.pause();}}
  document.getElementById('tema').onclick=()=>{m=m==='claro'?'oscuro':'claro';try{localStorage.setItem('urb_tema',m)}catch(e){}ap()};})();
 </script>
 </body>
