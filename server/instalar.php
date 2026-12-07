@@ -17,7 +17,13 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
       require __DIR__ . '/db.php'; m73_db(); // crea la tabla y carga el ranking de ejemplo
       @unlink(__FILE__);
       $hecho = true; $msg = '¡Listo! El ranking quedó instalado y este instalador se borró solo.';
-    } catch (Throwable $ex) { $msg = 'No se pudo conectar con esos datos. Revisá nombre de base, usuario y clave.'; }
+    } catch (Throwable $ex) {
+      $code = (int)($ex->errorInfo[1] ?? $ex->getCode());
+      if ($code === 1045) $msg = 'La base rechazó el usuario o la clave (error 1045). Generá una clave nueva en DonWeb, esperá 1 minuto, copiala tal cual y probá de nuevo.';
+      elseif ($code === 1044 || $code === 1049) $msg = 'El usuario no tiene acceso a esa base o el nombre de la base no existe (error ' . $code . ').';
+      elseif ($code === 2002 || $code === 2005) $msg = 'No se encontró el servidor de la base (error ' . $code . '). Revisá el campo "Servidor".';
+      else $msg = 'No se pudo conectar (error ' . $code . ').';
+    }
   }
 }
 ?><!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -32,9 +38,9 @@ button{margin-top:18px;width:100%;padding:11px;border-radius:6px;border:0;backgr
 <?php if ($msg): ?><div class="m<?= $hecho ? ' ok' : '' ?>"><?= e($msg) ?></div><?php endif; ?>
 <?php if ($hecho): ?><p><a href="admin.php">Ir al panel de administración</a> · <a href="ranking.php">Ver ranking (datos)</a></p>
 <?php else: ?><form method="post">
-<label>Servidor de la base (dejar "localhost" salvo que DonWeb indique otro)</label><input name="host" value="localhost">
-<label>Nombre de la base de datos</label><input name="base" required>
-<label>Usuario de la base de datos</label><input name="usuario" required>
+<label>Servidor de la base (dejar "localhost" salvo que DonWeb indique otro)</label><input name="host" value="<?= e($_POST['host'] ?? 'localhost') ?>">
+<label>Nombre de la base de datos</label><input name="base" required value="<?= e($_POST['base'] ?? '') ?>">
+<label>Usuario de la base de datos</label><input name="usuario" required value="<?= e($_POST['usuario'] ?? '') ?>">
 <label>Clave de la base de datos</label><input name="clave" type="password">
 <label>Clave de administrador del ranking (la elegís vos, para entrar a admin.php)</label><input name="admin" type="password" minlength="6" required>
 <button>Instalar</button></form><?php endif; ?></div></body></html>
